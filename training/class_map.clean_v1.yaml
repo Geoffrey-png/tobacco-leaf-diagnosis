@@ -1,0 +1,42 @@
+source_dataset: datasets/roboflow_tobacco_plant_v11
+output_dataset: datasets/tobacco_plant_clean_v1
+output_yaml: dataset.clean.yaml
+
+names:
+  - Black Spot
+  - Early Blight
+  - Healthy
+  - Late Blight
+  - Leaf Miner
+  - Leaf Mold
+  - Leaf Spot
+  - Mosaic Virus
+  - Powdery Mildew
+  - Septoria_Blight
+  - Spider Mites
+  - Tobacco leaf curl disease -TLCD-
+  - Tobacco mosaic virus -TMV-
+  - Yellow Leaf Curl Virus
+  - brown sport
+
+mapping:
+  Black Spot: Black Spot
+  Black shank: null
+  Dead: null
+  Early Blight: Early Blight
+  Healthy: Healthy
+  Healthy Leaf: Healthy
+  Late Blight: Late Blight
+  Leaf Miner: Leaf Miner
+  Leaf Mold: Leaf Mold
+  Leaf Spot: Leaf Spot
+  Mosaic Virus: Mosaic Virus
+  Powdery Mildew: Powdery Mildew
+  Septoria_Blight: Septoria_Blight
+  Spider Mites: Spider Mites
+  Tobacco leaf curl disease -TLCD-: Tobacco leaf curl disease -TLCD-
+  Tobacco mosaic virus -TMV-: Tobacco mosaic virus -TMV-
+  Tobacco rattle virus: null
+  Yellow Leaf Curl Virus: Yellow Leaf Curl Virus
+  brown sport: brown sport
+  frogeye leaf spot: null
