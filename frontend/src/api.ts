@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { type AxiosError } from "axios";
 
 export interface DetectionBox {
   label: string;
@@ -43,6 +43,34 @@ export const api = axios.create({
   baseURL: "/api",
   timeout: 30000,
 });
+
+// --- H-6: Unified error interceptor — extracts meaningful messages per scenario ---
+api.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError<{ detail?: string }>) => {
+    const augmented = error as AxiosError<{ detail?: string }> & {
+      userMessage?: string;
+    };
+
+    if (error.response?.data?.detail) {
+      augmented.userMessage = error.response.data.detail;
+    } else if (error.code === "ECONNABORTED") {
+      augmented.userMessage = "请求超时，请检查网络连接。";
+    } else if (!error.response) {
+      augmented.userMessage = "无法连接后端服务，请确认服务已启动。";
+    } else if (error.response.status === 413) {
+      augmented.userMessage = "文件大小超过限制（最大 20 MB）。";
+    } else if (error.response.status === 400) {
+      augmented.userMessage = error.response.data?.detail || "请求参数有误。";
+    } else if (error.response.status >= 500) {
+      augmented.userMessage = "服务器内部错误，请稍后重试。";
+    } else {
+      augmented.userMessage = "请求失败，请稍后重试。";
+    }
+
+    return Promise.reject(augmented);
+  }
+);
 
 export async function fetchModelInfo(): Promise<ModelInfo> {
   const response = await api.get<ModelInfo>("/model/info");

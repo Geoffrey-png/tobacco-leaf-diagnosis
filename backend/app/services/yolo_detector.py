@@ -1,12 +1,20 @@
+import threading
 from pathlib import Path
 from time import perf_counter
 from typing import Any
 
+from app.core.logger import get_logger
 from app.services.detector import Detector, DetectionBoxResult, DetectionResult, DetectorInfo
+
+logger = get_logger(__name__)
 
 
 class YoloDetector(Detector):
-    """YOLO inference adapter backed by Ultralytics."""
+    """YOLO inference adapter backed by Ultralytics.
+
+    Model loading is deferred to first use (info / detect call) rather than
+    happening at import time, so a corrupt weights file won't crash the app.
+    """
 
     def __init__(self, weights_path: Path, output_dir: Path, confidence_threshold: float = 0.25) -> None:
         self.weights_path = weights_path
@@ -15,9 +23,21 @@ class YoloDetector(Detector):
         self._model: Any | None = None
         self._classes: list[str] = []
         self._load_error: str | None = None
-        self._load_model()
+        self._loaded: bool = False
+        self._lock = threading.Lock()
+
+    def _ensure_loaded(self) -> None:
+        """Lazy-load the YOLO model on first access (thread-safe)."""
+        if self._loaded:
+            return
+        with self._lock:
+            if self._loaded:
+                return
+            self._load_model()
+            self._loaded = True
 
     def info(self) -> DetectorInfo:
+        self._ensure_loaded()
         if not self.weights_path.exists():
             return DetectorInfo(
                 loaded=False,
@@ -45,6 +65,7 @@ class YoloDetector(Detector):
         )
 
     def detect(self, image_path: Path) -> DetectionResult:
+        self._ensure_loaded()
         if not self.weights_path.exists():
             return DetectionResult(
                 status="pending_model",
@@ -76,7 +97,7 @@ class YoloDetector(Detector):
             return DetectionResult(
                 status="failed",
                 result_code="inference_failed",
-                message=f"模型推理失败：{exc}",
+                message="模型推理失败，请稍后重试。",
             )
 
         box_count = len(boxes)
@@ -103,6 +124,11 @@ class YoloDetector(Detector):
             self._model = None
             self._classes = []
             self._load_error = str(exc)
+            logger.error(
+                "model_load_failed",
+                extra={"weights": str(self.weights_path)},
+                exc_info=True,
+            )
 
     def _extract_class_names(self, names: Any) -> list[str]:
         if isinstance(names, dict):

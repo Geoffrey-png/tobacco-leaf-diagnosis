@@ -16,9 +16,10 @@ class Settings(BaseSettings):
     output_dir: Path = PROJECT_ROOT / "outputs"
     model_dir: Path = PROJECT_ROOT / "models"
     model_weights_path: Path = PROJECT_ROOT / "models" / "best.pt"
-    detection_confidence: float = 0.25
+    detection_confidence: float = 0.15
     allowed_image_types: set[str] = {"image/jpeg", "image/png", "image/webp", "image/bmp"}
     max_upload_mb: int = 20
+    cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
 
 
 @lru_cache
