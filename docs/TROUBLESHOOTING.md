@@ -216,3 +216,52 @@ models/best.pt
 ```text
 runs/tobacco_clean_v1/weights/best.pt
 ```
+
+## 小程序图片显示黑屏
+
+现象：
+
+- 检测结果页或历史页图片区域全黑，无法显示。
+
+原因：
+
+- 微信小程序的 `<image>` 组件和 `previewImage` API 不支持直接加载 `http://` 协议的远程 URL。
+
+处理：
+
+- 使用 `uni.downloadFile` 先将远程图片下载到本地临时路径。
+- 再用本地路径绑定 `<image>` 的 `src` 或传给 `previewImage`。
+- 已在详情页、历史页、首页全部实现该方案。
+
+## 真机调试无法上传/连接后端
+
+现象：
+
+- 手机扫码后，上传照片失败或无法加载数据。
+
+原因：
+
+- 小程序 API 地址配置为 `127.0.0.1`，手机无法访问电脑本地回环。
+
+处理：
+
+1. 后端启动脚本使用 `--host 0.0.0.0` 监听所有网卡。
+2. 修改 `miniprogram/src/api/index.ts` 中的 `BASE_URL` 为电脑局域网 IP。
+3. 确保手机和电脑在同一 WiFi 网络。
+4. 如果仍无法连接，检查 Windows 防火墙是否放行了 8000 端口。
+
+## 微信开发者工具找不到 app.json
+
+现象：
+
+```text
+在项目根目录未找到 app.json
+```
+
+原因：
+
+- 导入了源码目录而非编译产物。
+
+处理：
+
+- 微信开发者工具导入时选择 `miniprogram/dist/build/mp-weixin` 目录，不是 `miniprogram` 或 `miniprogram/src`。

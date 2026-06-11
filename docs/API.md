@@ -8,6 +8,15 @@ http://127.0.0.1:8000
 
 前端开发环境通过 Vite 代理访问 `/api`。后端接口统一前缀为 `/api`。
 
+### base_url 配置
+
+后端 `config.py` 中的 `base_url` 字段可控制图片 URL 前缀：
+
+- 默认空字符串：返回相对路径 `/api/files/uploads/xxx.jpg`
+- 设置为 `http://10.3.49.34:8000`：返回完整 URL `http://10.3.49.34:8000/api/files/uploads/xxx.jpg`
+
+微信小程序需要完整 URL，真机调试时设置 `base_url` 为局域网 IP。
+
 ## 数据结构
 
 ### ModelInfo
@@ -227,8 +236,8 @@ file: jpg/png/webp/bmp
 后端挂载两个静态目录：
 
 ```text
-/uploads/{filename}
-/outputs/{filename}
+/api/files/uploads/{filename}
+/api/files/outputs/{filename}
 ```
 
 说明：

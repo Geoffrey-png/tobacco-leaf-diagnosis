@@ -19,7 +19,8 @@ class Settings(BaseSettings):
     detection_confidence: float = 0.15
     allowed_image_types: set[str] = {"image/jpeg", "image/png", "image/webp", "image/bmp"}
     max_upload_mb: int = 20
-    cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
+    cors_origins: list[str] = ["*"]
+    base_url: str = ""  # e.g. "https://your-domain.com" — prefix for image URLs returned to mini-program
 
 
 @lru_cache

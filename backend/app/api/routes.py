@@ -43,8 +43,9 @@ def detection_to_read(record: DetectionRecord) -> DetectionRead:
         boxes: list[dict[str, Any]] = json.loads(record.boxes_json or "[]")
     except json.JSONDecodeError:
         boxes = []
-    image_url = f"/api/files/uploads/{Path(record.image_path).name}"
-    output_url = f"/api/files/outputs/{Path(record.output_path).name}" if record.output_path else None
+    _base = get_settings().base_url.rstrip("/")
+    image_url = f"{_base}/api/files/uploads/{Path(record.image_path).name}"
+    output_url = f"{_base}/api/files/outputs/{Path(record.output_path).name}" if record.output_path else None
     return DetectionRead(
         id=record.id,
         original_filename=record.original_filename,

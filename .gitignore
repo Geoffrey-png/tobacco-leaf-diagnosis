@@ -26,4 +26,11 @@ frontend/*.tsbuildinfo
 training/.venv/
 training/.pip-cache/
 training/.ultralytics/
+training/__pycache__/
 runs/
+miniprogram/node_modules/
+miniprogram/dist/
+miniprogram/.npm-cache/
+miniprogram/*.tsbuildinfo
+project.config.json
+project.private.config.json

@@ -1,6 +1,6 @@
 # Tobacco Leaf Diagnosis · 烟叶病虫害检测系统
 
-> 🚀 基于 YOLOv11 + FastAPI + Vue 3 的烟叶病虫害智能检测平台，支持图片上传、实时推理、检测历史管理。
+> 🚀 基于 YOLOv11 + FastAPI + Vue 3 + uni-app 的烟叶病虫害智能检测平台，支持 Web 管理台、微信小程序、图片上传、实时推理、检测历史管理。
 
 [![Python](https://img.shields.io/badge/Python-3.13-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)](https://fastapi.tiangolo.com/)
@@ -8,10 +8,11 @@
 [![YOLO](https://img.shields.io/badge/YOLO-11n-orange)](https://docs.ultralytics.com/)
 [![License](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey)](https://creativecommons.org/licenses/by/4.0/)
 
-✅ **当前状态：端到端检测闭环已打通** — 80 epoch YOLOv11n 正式训练完成 (mAP50 0.63)，前后端已接入真实模型，上传烟叶图片即可获得病虫害识别结果。
+✅ **当前状态：全平台检测闭环已完成** — 80 epoch YOLOv11n 正式训练完成 (mAP50 0.63)，前后端已接入真实模型，微信小程序已部署，支持拍照/相册实时检测。
 
 ### 核心特性
 
+- 📱 **微信小程序**：uni-app + Vue 3，支持拍照/相册检测、结果展示、历史记录
 - 🔍 **15 类烟草病害检测**：覆盖黑斑病、白粉病、叶斑病、花叶病毒等常见烟草病虫害
 - ⚡ **实时 YOLO 推理**：RTX 2070 上单图推理 ~3.5ms，含预处理 < 8ms
 - 🖥️ **全栈 Web 系统**：FastAPI 后端 + Vue 3 管理台，开箱即用
@@ -23,6 +24,7 @@
 ```text
 backend/    FastAPI 后端服务
 frontend/   Vue 3 + Vite + Element Plus 前端管理台
+miniprogram/  uni-app 微信小程序（Vue 3 + TypeScript）
 datasets/   Roboflow 原始数据和 clean v1 数据
 docs/       项目文档、接口文档、数据审查报告
 models/     正式模型权重目录，后端固定读取 models/best.pt
@@ -70,6 +72,18 @@ http://127.0.0.1:8000/docs
 ```text
 http://127.0.0.1:5173
 ```
+
+微信小程序：
+
+```powershell
+cd miniprogram
+npm install
+npm run build:mp-weixin
+```
+
+用微信开发者工具导入 `miniprogram/dist/build/mp-weixin` 目录。
+
+真机调试时，后端默认监听 `0.0.0.0:8000`，小程序 API 地址使用电脑局域网 IP。
 
 ## 当前检测流程
 
@@ -279,9 +293,31 @@ npm run build
 - `models/best.pt` 只放正式训练后的最佳权重。
 - smoke 权重不接入后端。
 - 训练环境和后端环境分开，避免训练依赖影响后端启动。
+- `miniprogram/node_modules/`、`miniprogram/dist/` 不提交。
+- 小程序 API 地址 (`miniprogram/src/api/index.ts`) 包含本地 IP，仅开发环境使用。
+
+## 微信小程序
+
+小程序基于 uni-app + Vue 3 + TypeScript，复用后端 API。
+
+功能：
+
+- 拍照检测 / 相册选图检测
+- 检测结果展示（风险等级、检测框列表、置信度）
+- 标注图查看（先下载到本地再预览）
+- 检测历史记录与详情页
+- 原图/标注图对比
+
+技术要点：
+
+- 后端 CORS 配置为 `["*"]`，支持小程序跨域请求。
+- 后端 `base_url` 配置项可控制返回完整 URL，便于小程序加载图片。
+- 小程序 `<image>` 和 `previewImage` 不支持 `http://` 远程 URL，需先 `uni.downloadFile` 下载到本地临时路径。
+- 真机调试时后端监听 `0.0.0.0`，小程序 API 地址使用局域网 IP。
 
 ## 更多文档
 
+- 小程序说明：[miniprogram/README.md](miniprogram/README.md)
 - 项目计划：[docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
 - 后续计划：[docs/NEXT_STEPS_PLAN.md](docs/NEXT_STEPS_PLAN.md)
 - API 文档：[docs/API.md](docs/API.md)
